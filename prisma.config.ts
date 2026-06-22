@@ -1,0 +1,23 @@
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import pkg from "pg";
+
+const { Pool } = pkg;
+const connectionString = process.env.DATABASE_URL!;
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
+
+export const prisma = new PrismaClient({ adapter });
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+    seed: "npx tsx ./prisma/seed.ts",
+  },
+  datasource: {
+    url: process.env.DATABASE_URL,
+  },
+});
